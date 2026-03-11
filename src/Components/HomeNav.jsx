@@ -5,7 +5,7 @@ import Form from 'react-bootstrap/Form';
 import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import { useDispatch } from 'react-redux';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 import { searchUserData } from '../Redux/Slices/CurdSlice';
 
 
@@ -13,6 +13,7 @@ function HomeNav() {
     const [searchData, setSearchData] = useState("");
 
     const dispatch  = useDispatch();
+    const navigate = useNavigate();
 
     useEffect(()=>{
         dispatch(searchUserData(searchData))
@@ -32,9 +33,16 @@ function HomeNav() {
                           <NavLink to='/' style={{textDecoration: "none"}}>
                               <Navbar.Brand>Home</Navbar.Brand>
                           </NavLink>
-                           <NavLink to='/create' style={{textDecoration: "none"}}>
-                             <Navbar.Brand>Create</Navbar.Brand>
+                    
+                            <NavLink to='/register' style={{textDecoration: "none"}}>
+                             <Navbar.Brand>Register</Navbar.Brand>
                            </NavLink>
+
+                            <NavLink to='/login' style={{textDecoration: "none"}}>
+                             <Navbar.Brand>Login</Navbar.Brand>
+                           </NavLink>
+
+                            
 
                         </Nav>
                         <Form className="d-flex w-50">
@@ -45,7 +53,11 @@ function HomeNav() {
                                 aria-label="Search"
                                 onChange={(e)=> setSearchData(e.target.value)}
                             />
-                            <Button variant="outline-success">Search</Button>
+                            <Button variant="outline-success" onClick={()=> {
+                                localStorage.removeItem('token');
+                                
+                                navigate('/login')
+                            }}>Logout</Button>
                         </Form>
                     </Navbar.Collapse>
                 </Container>

@@ -20,7 +20,7 @@ function DeletePage(props) {
 
     useEffect(()=>{
         if(id){
-            let deleteId = deleteUserData.filter((ele)=> ele.id === id)
+            let deleteId = deleteUserData.filter((ele)=> ele._id == id)
             setUserDelete(deleteId[0]);
         }
     },[id])
@@ -41,23 +41,23 @@ function DeletePage(props) {
                         <Row className="mb-3">
                             <Form.Group as={Col} controlId="formGridId">
                                 <Form.Label style={{ fontSize: "1.3rem", color: "black" }}>User Id</Form.Label>
-                                <Form.Control type="number" name='id' placeholder="Enter User Id" disabled value={userDelete.id}  />
+                                <Form.Control type="number" name='id' placeholder="Enter User Id" disabled value={userDelete._id}  />
                             </Form.Group>
 
                             <Form.Group as={Col} controlId="formGridName">
                                 <Form.Label style={{ fontSize: "1.3rem", color: "black" }}>User Name</Form.Label>
-                                <Form.Control type="text" name='name' placeholder="Enter User Name" disabled  value={userDelete.name} />
+                                <Form.Control type="text" name='name' placeholder="Enter User Name" disabled  value={userDelete.student_name} />
                             </Form.Group>
                         </Row>
                         <Row className="mb-3">
                             <Form.Group as={Col} controlId="formGridAge">
                                 <Form.Label style={{ fontSize: "1.3rem", color: "black" }}>User Age</Form.Label>
-                                <Form.Control type="number" name='age' placeholder="Enter User Age" disabled value={userDelete.age} />
+                                <Form.Control type="number" name='age' placeholder="Enter User Age" disabled value={userDelete.student_age} />
                             </Form.Group>
 
                             <Form.Group as={Col} controlId="formGridGender">
                                 <Form.Label style={{ fontSize: "1.3rem", color: "black" }}>User Gender</Form.Label>
-                                <Form.Select name='gender' defaultValue="Choose..." disabled value={userDelete.gender} >
+                                <Form.Select name='gender' defaultValue="Choose..." disabled value={userDelete.student_gender} >
                                     <option>Choose...</option>
                                     <option>Male</option>
                                     <option>Female</option>
@@ -68,11 +68,11 @@ function DeletePage(props) {
                         <Row className="mb-3">
                             <Form.Group as={Col} controlId="formGridEmail">
                                 <Form.Label style={{ fontSize: "1.3rem", color: "black" }}>User Email</Form.Label>
-                                <Form.Control type="email" name='email' placeholder="Enter User Email" disabled value={userDelete.email} />
+                                <Form.Control type="email" name='email' placeholder="Enter User Email" disabled value={userDelete.student_email} />
                             </Form.Group>
                             <Form.Group as={Col} controlId="formGridPhone">
                                 <Form.Label style={{ fontSize: "1.3rem", color: "black" }}>User Phone</Form.Label>
-                                <Form.Control type="tel" name='phone' placeholder="Enter User Number" disabled value={userDelete.phone} />
+                                <Form.Control type="tel" name='phone' placeholder="Enter User Number" disabled value={userDelete.student_phone} />
                             </Form.Group>
                         </Row>
                         <Row className="mb-3">

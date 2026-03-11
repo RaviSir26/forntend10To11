@@ -1,69 +1,86 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-// Read Data
-export const readData = createAsyncThunk('read', async()=>{
-    let response = await fetch('http://localhost:4000/api/students');
+// Token getter function
+const getToken = localStorage.getItem("token");
+// console.log(getToken);
 
-    try{
-        let data = await response.json();
-        return data;
+// Read Data
+export const readData = createAsyncThunk('read', async (_, { rejectWithValue }) => {
+    try {
+        let response = await fetch('https://backend10to11.onrender.com/students', {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${getToken}`
+            }
+        });
+
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || response.status)
+        }
+        return await response.json();
+
     }
-    catch(error){
-        console.log(error.message);
+    catch (error) {
+        return rejectWithValue(error.message);
     }
 });
 
 // Insert Data
-export const insertData = createAsyncThunk('insert', async(data)=>{
-    let response = await fetch(`http://localhost:4000/api/students`,{
-        method : "POST",
-        headers : {
-            "Content-Type": "application/json"
-        },
-        body : JSON.stringify(data)
-    });
+export const insertData = createAsyncThunk('insert', async (formData, { rejectWithValue }) => {
 
-    try{
-        let data = await response.json();
-        return data;
+    try {
+        let response = await fetch('https://backend10to11.onrender.com/students/', {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${getToken}`
+            },
+            body: formData
+        });
+        return await response.json();
     }
-    catch(error){
-
-        console.log(error.message);
+    catch (error) {
+        return rejectWithValue(error.message);
     }
 });
 
 // Update Data
-export const updateData = createAsyncThunk('update', async(data)=>{
-    let response = await fetch(`http://localhost:3000/students/${data.id}`,{
-        method : "PUT",
-        headers : {
-            "Content-Type": "application/json"
+export const updateData = createAsyncThunk('update', async ({ id, formData }) => {
+
+    let response = await fetch(`https://backend10to11.onrender.com/students/${id}`, {
+        method: "PUT",
+        headers: {
+            "Authorization": `Bearer ${getToken}`,
+            // "Content-Type": "application/json"
         },
-        body : JSON.stringify(data)
+        body: formData
     });
 
-    try{
+    try {
         let data = await response.json();
         return data;
     }
-    catch(error){
-
+    catch (error) {
         console.log(error.message);
     }
 });
 
 // Delete Data
-export const deleteData = createAsyncThunk('delete', async(data)=>{
-    let response = await fetch(`http://localhost:3000/students/${data.id}`,{
-        method : "DELETE"
+export const deleteData = createAsyncThunk('delete', async (data) => {
+    let response = await fetch(`https://backend10to11.onrender.com/students/${data._id}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${getToken}`,
+        }
     });
 
-    try{
+    try {
         let data = await response.json();
         return data;
     }
-    catch(error){
+    catch (error) {
 
         console.log(error.message);
     }
@@ -71,80 +88,77 @@ export const deleteData = createAsyncThunk('delete', async(data)=>{
 
 
 export const CurdSlice = createSlice({
-    name : "CURD",
+    name: "CURD",
 
-    initialState : {
+    initialState: {
         isLoading: false,
-        data : [],
-        searchData : [],
+        data: [],
+        searchData: [],
         error: null
     },
 
-    reducers:{
-        searchUserData : (state, action)=>{
+    reducers: {
+        searchUserData: (state, action) => {
             state.searchData = action.payload
         }
     },
 
-    extraReducers: (bulider)=>{
+    extraReducers: (bulider) => {
         // ReadData
-        bulider.addCase(readData.pending, (state)=>{
+        bulider.addCase(readData.pending, (state) => {
             state.isLoading = true;
         });
-        bulider.addCase(readData.fulfilled, (state, action)=>{
+        bulider.addCase(readData.fulfilled, (state, action) => {
             state.isLoading = false;
             state.data = action.payload
         });
-        bulider.addCase(readData.rejected, (state, action)=>{
+        bulider.addCase(readData.rejected, (state, action) => {
             state.isLoading = false;
             state.error = action.payload
         });
 
         // CreateData
-        bulider.addCase(insertData.pending, (state)=>{
+        bulider.addCase(insertData.pending, (state) => {
             state.isLoading = true;
         });
-        bulider.addCase(insertData.fulfilled, (state, action)=>{
+        bulider.addCase(insertData.fulfilled, (state, action) => {
             state.isLoading = false;
             state.data.push(action.payload);
         });
-        bulider.addCase(insertData.rejected, (state, action)=>{
+        bulider.addCase(insertData.rejected, (state, action) => {
             state.isLoading = false;
             state.error = action.payload
         });
 
         // UpdateData
-        bulider.addCase(updateData.pending, (state)=>{
+        bulider.addCase(updateData.pending, (state) => {
             state.isLoading = true;
         });
-        bulider.addCase(updateData.fulfilled, (state, action)=>{
+        bulider.addCase(updateData.fulfilled, (state, action) => {
             state.isLoading = false;
-            const{id} = action.payload;
-            state.data = state.data.map((value)=> value.id === id);
+            const { id } = action.payload;
+            state.data = state.data.map((value) => value._id == id);
         });
-        bulider.addCase(updateData.rejected, (state, action)=>{
+        bulider.addCase(updateData.rejected, (state, action) => {
             state.isLoading = false;
             state.error = action.payload
         });
-
 
         // DeleteData
-        bulider.addCase(deleteData.pending, (state)=>{
+        bulider.addCase(deleteData.pending, (state) => {
             state.isLoading = true;
         });
-        bulider.addCase(deleteData.fulfilled, (state, action)=>{
+        bulider.addCase(deleteData.fulfilled, (state, action) => {
             state.isLoading = false;
-            const{id} = action.payload;
-            state.data = state.data.map((value)=> value.id === id);
+            const { id } = action.payload;
+            state.data = state.data.map((value) => value._id === id);
         });
-        bulider.addCase(deleteData.rejected, (state, action)=>{
+        bulider.addCase(deleteData.rejected, (state, action) => {
             state.isLoading = false;
             state.error = action.payload
         });
-
     }
-
 });
 
 export default CurdSlice.reducer;
-export const{ searchUserData } = CurdSlice.actions;
+export const { searchUserData } = CurdSlice.actions;
